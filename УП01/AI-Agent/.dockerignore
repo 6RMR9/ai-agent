@@ -1,0 +1,13 @@
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.git/
+__pycache__/
+*.pyc
+*.log
+chat_history.txt
+*.pem
+*.key
+!certs/russian_trusted_root_ca.pem

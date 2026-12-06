@@ -85,6 +85,23 @@ python main.py
 
 Выход — команда `/exit`, `exit` или `выход`.
 
+## Запуск в Docker
+
+Сборка образа:
+
+```bash
+sudo docker build -t my-ai-agent:1.0 .
+```
+
+Запуск с переменными из `.env` (файл не копируется в образ):
+
+```bash
+sudo docker run -it --name my-ai-run --env-file .env my-ai-agent:1.0
+```
+
+Внутри контейнера работают те же команды: вопрос, `/exit` или `выход`.
+Сертификат `certs/russian_trusted_root_ca.pem` включён в образ, `.env` исключён через `.dockerignore`.
+
 ## Ограничения
 
 - без ключа `GIGACHAT_CREDENTIALS` агент не запускается;
