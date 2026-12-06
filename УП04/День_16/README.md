@@ -48,6 +48,12 @@ sudo docker images my-ai-agent
 - RAG, Tool, пустой ввод, отрицательное число и сбой API проверены.
 - Резервная копия `~/up04-backup-day15` сохранена.
 
+## Публикация
+
+- `main` — финальная версия: https://github.com/6RMR9/ai-agent/tree/main
+- `update-test` — ветка обновления: https://github.com/6RMR9/ai-agent/tree/update-test
+- `final-practice` — рабочая версия до обновления: https://github.com/6RMR9/ai-agent/tree/final-practice
+
 ## Вывод
 
 Обновление `python-dotenv` выполнено и проверено. Откат на прежний образ работает. Финальная версия — `gigachat` 0.2.4 и `python-dotenv` 1.2.4 с моделью GigaChat-2; документация обновлена.
