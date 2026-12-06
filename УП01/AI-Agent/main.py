@@ -4,9 +4,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
-load_dotenv(override=True)
-
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env", override=True)
 CREDENTIALS = os.getenv("GIGACHAT_CREDENTIALS", "")
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
 MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2")
