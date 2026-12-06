@@ -53,20 +53,20 @@
 |---|---|---|
 | 1 | Первый запуск Ubuntu Server | [DOCX-отчёт](УП04/День_01/Баулин_УП04_Практика1.docx), 71 скриншот |
 | 2 | Сеть и HTTP-сервис | [DOCX-отчёт](УП04/День_02/Баулин_УП04_Практика2.docx), [report.txt](УП04/День_02/report.txt) |
-| 3 | Инвентаризация агента | [inventory](УП04/День_03/inventory.md), [dependencies](УП04/День_03/dependencies.md), [audit](УП04/День_03/documentation_audit.md) |
-| 4 | Приёмка и передача | [environment](УП04/День_04/environment_check.md), [tests](УП04/День_04/acceptance_tests.md), [act](УП04/День_04/acceptance_act.md) |
-| 5 | Развёртывание в Ubuntu | [installation](УП04/День_05/installation.md), [deployment](УП04/День_05/deployment.md), [GPU](УП04/День_05/gpu_check.md) |
-| 6 | Docker | [installation](УП04/День_06/docker_installation.md), [containers](УП04/День_06/containers.md), [troubleshooting](УП04/День_06/troubleshooting.md) |
-| 7 | Dockerfile агента | [README](УП04/День_07/README.md), [Dockerfile](УП01/AI-Agent/Dockerfile) |
-| 8 | Запуск и испытания | [README](УП04/День_08/README.md) |
-| 9 | Docker Compose | [README](УП04/День_09/README.md), [compose.yaml](УП01/AI-Agent/compose.yaml) |
-| 10 | Диагностика | [README](УП04/День_10/README.md) |
-| 11 | Резервное копирование | [README](УП04/День_11/README.md) |
-| 12 | Эксплуатация | [passport](УП04/День_12/passport.md), [operation](УП04/День_12/operation.md), [recovery](УП04/День_12/recovery.md), [troubleshooting](УП04/День_12/troubleshooting.md) |
-| 13 | Техническое описание | [technical](УП04/День_13/technical.md), [admin](УП04/День_13/admin.md) |
-| 14 | Пользователь и сопровождение | [user](УП04/День_14/user.md), [maintenance](УП04/День_14/maintenance.md), [verification](УП04/День_14/verification.md) |
-| 15 | Обновление | [README](УП04/День_15/README.md), [report](УП04/День_15/report.md), [versions-before](УП04/День_15/versions-before.txt) |
-| 16 | Испытания и откат | [README](УП04/День_16/README.md), [versions-after](УП04/День_16/versions-after.txt), [diff](УП04/День_16/versions.diff) |
+| 3 | Инвентаризация агента | [DOCX-отчёт](УП04/День_03/Баулин_УП04_Практика3.docx) · [inventory](УП04/День_03/inventory.md), [dependencies](УП04/День_03/dependencies.md), [audit](УП04/День_03/documentation_audit.md) |
+| 4 | Приёмка и передача | [DOCX-отчёт](УП04/День_04/Баулин_УП04_Практика4.docx) · [environment](УП04/День_04/environment_check.md), [tests](УП04/День_04/acceptance_tests.md), [act](УП04/День_04/acceptance_act.md) |
+| 5 | Развёртывание в Ubuntu | [DOCX-отчёт](УП04/День_05/Баулин_УП04_Практика5.docx) · [installation](УП04/День_05/installation.md), [deployment](УП04/День_05/deployment.md), [GPU](УП04/День_05/gpu_check.md) |
+| 6 | Docker | [DOCX-отчёт](УП04/День_06/Баулин_УП04_Практика6.docx) · [installation](УП04/День_06/docker_installation.md), [containers](УП04/День_06/containers.md), [troubleshooting](УП04/День_06/troubleshooting.md) |
+| 7 | Dockerfile агента | [DOCX-отчёт](УП04/День_07/Баулин_УП04_Практика7.docx) · [README](УП04/День_07/README.md), [Dockerfile](УП01/AI-Agent/Dockerfile) |
+| 8 | Запуск и испытания | [DOCX-отчёт](УП04/День_08/Баулин_УП04_Практика8.docx) · [README](УП04/День_08/README.md) |
+| 9 | Docker Compose | [DOCX-отчёт](УП04/День_09/Баулин_УП04_Практика9.docx) · [README](УП04/День_09/README.md), [compose.yaml](УП01/AI-Agent/compose.yaml) |
+| 10 | Диагностика | [DOCX-отчёт](УП04/День_10/Баулин_УП04_Практика10.docx) · [README](УП04/День_10/README.md) |
+| 11 | Резервное копирование | [DOCX-отчёт](УП04/День_11/Баулин_УП04_Практика11.docx) · [README](УП04/День_11/README.md) |
+| 12 | Эксплуатация | [DOCX-отчёт](УП04/День_12/Баулин_УП04_Практика12.docx) · [passport](УП04/День_12/passport.md), [operation](УП04/День_12/operation.md), [recovery](УП04/День_12/recovery.md), [troubleshooting](УП04/День_12/troubleshooting.md) |
+| 13 | Техническое описание | [DOCX-отчёт](УП04/День_13/Баулин_УП04_Практика13.docx) · [technical](УП04/День_13/technical.md), [admin](УП04/День_13/admin.md) |
+| 14 | Пользователь и сопровождение | [DOCX-отчёт](УП04/День_14/Баулин_УП04_Практика14.docx) · [user](УП04/День_14/user.md), [maintenance](УП04/День_14/maintenance.md), [verification](УП04/День_14/verification.md) |
+| 15 | Обновление | [DOCX-отчёт](УП04/День_15/Баулин_УП04_Практика15.docx) · [README](УП04/День_15/README.md), [report](УП04/День_15/report.md), [versions-before](УП04/День_15/versions-before.txt) |
+| 16 | Испытания и откат | [DOCX-отчёт](УП04/День_16/Баулин_УП04_Практика16.docx) · [README](УП04/День_16/README.md), [versions-after](УП04/День_16/versions-after.txt), [diff](УП04/День_16/versions.diff) |
 
 ## Агент
 
