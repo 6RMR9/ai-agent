@@ -12,7 +12,7 @@
 - **Модель:** GigaChat-2.
 - **Поставщик:** Сбер (GigaChat).
 - **API:** OpenAI-совместимый HTTP API GigaChat, scope `GIGACHAT_API_PERS`.
-- **Библиотека:** `gigachat` 0.2.4.
+- **Библиотека:** `gigachat` 0.2.4, `python-dotenv` 1.2.4.
 - **Сертификат:** `certs/russian_trusted_root_ca.pem` (Russian Trusted Root CA).
 
 ## Версии
@@ -29,6 +29,10 @@
 УП01/AI-Agent/
 ├── main.py
 ├── list_models.py
+├── store.py
+├── rag.py
+├── tools.py
+├── prompts.py
 ├── requirements.txt
 ├── README.md
 ├── Dockerfile
@@ -36,6 +40,8 @@
 ├── compose.yaml
 ├── .env.example
 ├── .gitignore
+├── knowledge/*.txt
+├── knowledge_base.db (не в Git)
 ├── certs/russian_trusted_root_ca.pem
 ├── data/knowledge.txt
 └── prompts/system.txt
@@ -66,3 +72,20 @@
 - Без ключа GigaChat агент не запускается.
 - История диалога не сохраняется между запусками.
 - Ответы модели могут содержать неточности, команды нужно проверять.
+
+## База знаний и RAG
+
+- **Файл базы:** `knowledge_base.db` (SQLite, не в Git).
+- **Таблица:** `chunks(id, source, content, embedding, model)`.
+- **Корпус:** `knowledge/ubuntu_server.txt`, `network.txt`, `python_venv.txt`.
+- **Поиск:** TF-IDF, 80 слов на фрагмент, шаг 60, 7 фрагментов, модель `tf-idf-v1`.
+- **RAG:** вопрос → TF-IDF → 3 фрагмента из SQLite → GigaChat → ответ с источниками.
+- **Сборка базы:** `python store.py`.
+- **Модули:** `store.py` (поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py` (промпт).
+- **Инструмент:** `remaining(a, b)` — остаток свободного места, проверка чисел 0…1e9, отрицательные отклоняются.
+
+## Ограничения RAG
+
+- Поиск по словам, а не по смыслу; синонимы могут не совпасть.
+- Базу нужно пересобирать после изменения `knowledge/*.txt`.
+- В Docker база подключается томом `./knowledge_base.db:/app/knowledge_base.db`.

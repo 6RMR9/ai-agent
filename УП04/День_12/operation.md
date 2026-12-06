@@ -89,3 +89,39 @@ sudo docker compose run --rm --no-deps --entrypoint python agent -m pip check
 ## 10. Резервная копия и восстановление
 
 См. `recovery.md`. Кратко: `git archive` → `tar -xzf` в отдельный каталог → скопировать `.env` локально → `docker compose -p ... build/run`.
+
+## 11. Собрать базу знаний и запустить RAG
+
+Рабочая папка: `~/projects/ai-agent/УП01/AI-Agent`.
+
+```bash
+python store.py
+```
+
+Ожидаемый результат: `Записано фрагментов: 7`, затем поиск по введённому вопросу и источники.
+
+В Docker:
+
+```bash
+sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
+sudo docker compose run -T --rm agent < questions_rag.txt
+```
+
+Ожидаемый результат: ответы с источниками `ubuntu_server.txt#…`, `network.txt#…`, `python_venv.txt#…`; Tool `remaining` возвращает 700.0 на вопросе про 1000 и 300 ГБ.
+
+## 12. База в Docker
+
+`compose.yaml` монтирует `./knowledge_base.db` в `/app/knowledge_base.db`:
+
+```yaml
+volumes:
+  - ./knowledge_base.db:/app/knowledge_base.db
+```
+
+Файл `knowledge_base.db` не входит в Git и Docker-образ. После изменения `knowledge/*.txt` выполните `python store.py` или команду `store.py` в контейнере, чтобы пересобрать базу.
+
+## 13. Ограничения RAG
+
+- TF-IDF ищет по словам, а не по смыслу.
+- При отсутствии базы `store.py` нужно запустить заново.
+- Ответы модели проверяйте по списку источников.

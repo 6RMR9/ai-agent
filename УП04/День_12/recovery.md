@@ -68,3 +68,24 @@ git -c core.quotepath=false -C "$ROOT" ls-tree -r --name-only HEAD | grep "/AI-A
 
 - Архив не заменяет резервную копию ключа: ключ хранится отдельно.
 - Восстановленный проект использует тот же тег образа `my-ai-agent:1.0`; для полной изоляции можно изменить тег в тестовой копии.
+
+## База знаний SQLite
+
+`knowledge_base.db` не входит в Git-архив: база воспроизводится из `knowledge/*.txt`.
+
+```bash
+cd "$RESTORE"/*/AI-Agent
+python store.py
+```
+
+Ожидаемый результат: `Записано фрагментов: 7`.
+
+В Docker:
+
+```bash
+touch knowledge_base.db
+sudo docker compose -p up04-restore run -T --rm --entrypoint python agent store.py
+sudo docker compose -p up04-restore run -T --rm agent
+```
+
+`compose.yaml` монтирует базу в `/app/knowledge_base.db`. Если база отсутствует, `store.py` создаст таблицу и заполнит её. Не архивируйте `.env`, `knowledge_base.db` и журналы с вопросами.

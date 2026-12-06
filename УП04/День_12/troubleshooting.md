@@ -24,3 +24,17 @@
 - `404 No such model` для модели `GigaChat` — исправлено на `GigaChat-2`.
 - `/bin/sh: 1: [python,: not found` из-за потерянной кавычки в `CMD` — исправлено на `CMD ["python","main.py"]`.
 - Пустой архив при pathspec с кириллицей — путь получен через `git ls-tree` в переменную.
+
+## Ошибки SQLite и RAG
+
+| Симптом | Причина | Проверка | Действие |
+|---|---|---|---|
+| `no such table: chunks` | База не создана или выбран другой файл | `ls -la knowledge_base.db`, `PRAGMA database_list` | Запустить `python store.py` рядом с `main.py` |
+| `База не создана` | Нет `knowledge_base.db` | `ls -la knowledge_base.db` | Запустить `python store.py` |
+| `Нет таблицы chunks` | Пустая или чужая база | `SELECT name FROM sqlite_master` | Пересобрать базу `store.py` |
+| `database is locked` | Открыта транзакция в SQLiteStudio | Закрыть редактирование данных | Закрыть вкладку и повторить |
+| `JSONDecodeError` | Модель вернула не JSON | Проверить ответ маршрутизатора | Повторить запрос, при повторе — уточнить промпт |
+| Несовместимые векторы | База собрана другой моделью/версией | `SELECT model, COUNT(*) FROM chunks GROUP BY model` | Запустить `store.py` заново |
+| Плохой поиск | Синонимы или мало слов | Сравнить источники | Уточнить вопрос или дополнить корпус |
+| `401`/`403` | Ключ или scope | Проверить `.env`, не выводя ключ | Исправить ключ/scope |
+| `SSL certificate verify failed` | Нет сертификата | `ls certs`, `grep GIGACHAT_CA_BUNDLE_FILE .env` | Вернуть сертификат, не отключать TLS |
