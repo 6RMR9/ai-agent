@@ -1,0 +1,71 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from gigachat import GigaChat
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent
+CREDENTIALS = os.getenv("GIGACHAT_CREDENTIALS", "")
+SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
+MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat")
+CA_FILE = os.getenv("GIGACHAT_CA_BUNDLE_FILE", str(BASE_DIR / "certs" / "russian_trusted_root_ca.pem"))
+
+
+def load_text(path):
+    # Читаем текстовый файл целиком
+    with open(path, "r", encoding="utf-8") as file:
+        return file.read().strip()
+
+
+def ask_gigachat(client, question, system_prompt):
+    # Отправляем вопрос в GigaChat вместе с базой знаний
+    response = client.chat.create({
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": question},
+        ],
+        "temperature": 0.2,
+    })
+    return response.messages[0].content[0].text
+
+
+def main():
+    if CREDENTIALS == "":
+        print("Ошибка: не задан GIGACHAT_CREDENTIALS в файле .env")
+        return
+
+    system_prompt = load_text(BASE_DIR / "prompts" / "system.txt")
+    knowledge = load_text(BASE_DIR / "data" / "knowledge.txt")
+    full_prompt = system_prompt + "\n\nБаза знаний:\n" + knowledge
+
+    print("ИИ-агент «База знаний Ubuntu» на GigaChat")
+    print("Модель: " + MODEL)
+    print("Введите вопрос или /exit для выхода.")
+
+    with GigaChat(
+        credentials=CREDENTIALS,
+        scope=SCOPE,
+        model=MODEL,
+        ca_bundle_file=CA_FILE,
+        timeout=60,
+    ) as client:
+        while True:
+            question = input("\nВы: ").strip()
+            if question.lower() == "/exit":
+                print("До свидания.")
+                break
+            if question == "":
+                print("Агент: ошибка, пустой запрос. Введите вопрос.")
+                continue
+            try:
+                answer = ask_gigachat(client, question, full_prompt)
+                print("Агент: " + answer)
+            except Exception as error:
+                print("Агент: ошибка GigaChat: " + str(error))
+
+
+if __name__ == "__main__":
+    main()
