@@ -29,6 +29,7 @@
 УП01/AI-Agent/
 ├── main.py
 ├── list_models.py
+├── check_models.py
 ├── store.py
 ├── rag.py
 ├── tools.py

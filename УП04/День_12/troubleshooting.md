@@ -33,6 +33,7 @@
 | `База не создана` | Нет `knowledge_base.db` | `ls -la knowledge_base.db` | Запустить `python store.py` |
 | `Нет таблицы chunks` | Пустая или чужая база | `SELECT name FROM sqlite_master` | Пересобрать базу `store.py` |
 | `database is locked` | Открыта транзакция в SQLiteStudio | Закрыть редактирование данных | Закрыть вкладку и повторить |
+| `unable to open database file` / `is a directory` | Docker создал каталог `knowledge_base.db` вместо файла | `ls -ld knowledge_base.db` | Удалить каталог, выполнить `touch knowledge_base.db`, повторить `store.py` |
 | `JSONDecodeError` | Модель вернула не JSON | Проверить ответ маршрутизатора | Повторить запрос, при повторе — уточнить промпт |
 | Несовместимые векторы | База собрана другой моделью/версией | `SELECT model, COUNT(*) FROM chunks GROUP BY model` | Запустить `store.py` заново |
 | Плохой поиск | Синонимы или мало слов | Сравнить источники | Уточнить вопрос или дополнить корпус |

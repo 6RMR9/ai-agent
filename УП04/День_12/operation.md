@@ -103,9 +103,12 @@ python store.py
 В Docker:
 
 ```bash
+touch knowledge_base.db
 sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
 sudo docker compose run -T --rm agent < questions_rag.txt
 ```
+
+`touch` создаёт пустой файл. Без него Docker может создать на месте базы каталог, и SQLite выдаст ошибку.
 
 Ожидаемый результат: ответы с источниками `ubuntu_server.txt#…`, `network.txt#…`, `python_venv.txt#…`; Tool `remaining` возвращает 700.0 на вопросе про 1000 и 300 ГБ.
 

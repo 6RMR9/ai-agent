@@ -2,7 +2,7 @@
 
 ## Что входит в архив Git
 
-- исходный код `main.py`, `list_models.py`;
+- исходный код `main.py`, `list_models.py`, `check_models.py`;
 - `requirements.txt`, `README.md`;
 - `Dockerfile`, `.dockerignore`, `compose.yaml`;
 - публичный сертификат `certs/russian_trusted_root_ca.pem`;
