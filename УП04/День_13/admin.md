@@ -129,9 +129,12 @@ python store.py
 В Docker база монтируется томом `./knowledge_base.db:/app/knowledge_base.db`:
 
 ```bash
+touch knowledge_base.db
 sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
 sudo docker compose run -T --rm agent < questions_rag.txt
 ```
+
+`touch` обязателен при первом запуске: иначе Docker создаст каталог с именем `knowledge_base.db`.
 
 Ожидаемый результат: `Записано фрагментов: 7`, ответы с источниками, Tool `remaining` возвращает 700.0. После изменения корпуса базу нужно пересобрать. Проверка:
 

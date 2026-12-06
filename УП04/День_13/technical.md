@@ -39,7 +39,8 @@
 | Компонент | Назначение |
 |---|---|
 | `main.py` | Точка входа, чтение вопроса, запрос к GigaChat, вывод ответа |
-| `list_models.py` | Вывод доступных моделей GigaChat |
+| `check_models.py` | Вывод доступных моделей GigaChat с проверкой сертификата |
+| `list_models.py` | Старый упрощённый вывод моделей |
 | `requirements.txt` | Зависимости: gigachat, python-dotenv |
 | `data/knowledge.txt` | База знаний, передаётся в системный промпт |
 | `prompts/system.txt` | Инструкция для модели |
