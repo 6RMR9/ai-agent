@@ -9,7 +9,7 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent
 CREDENTIALS = os.getenv("GIGACHAT_CREDENTIALS", "")
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
-MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat")
+MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2")
 CA_FILE = os.getenv("GIGACHAT_CA_BUNDLE_FILE", str(BASE_DIR / "certs" / "russian_trusted_root_ca.pem"))
 
 

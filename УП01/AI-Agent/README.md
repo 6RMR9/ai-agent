@@ -51,7 +51,7 @@ nano .env
 ```dotenv
 GIGACHAT_CREDENTIALS=ваш-ключ-авторизации
 GIGACHAT_SCOPE=GIGACHAT_API_PERS
-GIGACHAT_MODEL=GigaChat
+GIGACHAT_MODEL=GigaChat-2
 GIGACHAT_CA_BUNDLE_FILE=certs/russian_trusted_root_ca.pem
 ```
 
@@ -76,7 +76,7 @@ python main.py
 
 ```
 ИИ-агент «База знаний Ubuntu» на GigaChat
-Модель: GigaChat
+Модель: GigaChat-2
 Введите вопрос или /exit для выхода.
 
 Вы: Что такое DNS?
@@ -95,6 +95,7 @@ python main.py
 ## Файлы проекта
 
 - `main.py` — код агента;
+- `list_models.py` — проверка доступных моделей GigaChat;
 - `requirements.txt` — библиотеки;
 - `data/knowledge.txt` — база знаний;
 - `prompts/system.txt` — инструкция для GigaChat;
