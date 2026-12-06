@@ -47,7 +47,7 @@ def main():
 
     print("ИИ-агент «База знаний Ubuntu» на GigaChat")
     print("Модель: " + MODEL)
-    print("Введите вопрос или /exit для выхода.")
+    print("Введите вопрос или «выход» для выхода.")
 
     with GigaChat(
         credentials=CREDENTIALS,
@@ -57,8 +57,13 @@ def main():
         timeout=60,
     ) as client:
         while True:
-            question = input("\nВы: ").strip()
-            if question.lower() == "/exit":
+            try:
+                question = input("\nВы: ").replace("\ufeff", "").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nДо свидания.")
+                break
+
+            if question.lower() in {"/exit", "exit", "/quit", "quit", "выход"}:
                 print("До свидания.")
                 break
             if question == "":
