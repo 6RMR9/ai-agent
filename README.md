@@ -113,6 +113,14 @@ sudo docker compose run --rm agent
 
 Файл `.env` не публикуется. В репозитории есть только `.env.example` с пустым ключом.
 
+## Ветки
+
+- `main` — финальная версия;
+- `update-test` — обновление `python-dotenv` 1.0.1 → 1.2.4 и испытания;
+- `final-practice` — рабочая версия до обновления.
+
+Ссылки: [main](https://github.com/6RMR9/ai-agent/tree/main), [update-test](https://github.com/6RMR9/ai-agent/tree/update-test), [final-practice](https://github.com/6RMR9/ai-agent/tree/final-practice).
+
 ## Проверки
 
 ```bash
