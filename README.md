@@ -55,7 +55,7 @@
 | 13 | Техническое описание и администрирование | [technical](УП04/День_13/technical.md), [admin](УП04/День_13/admin.md) |
 | 14 | Пользователь и сопровождение | [user](УП04/День_14/user.md), [maintenance](УП04/День_14/maintenance.md), [verification](УП04/День_14/verification.md) |
 | 15 | Исходные версии и обновление | [README](УП04/День_15/README.md), [report](УП04/День_15/report.md), [versions-before](УП04/День_15/versions-before.txt) |
-| 16 | Испытания и откат | [README](УП04/День_16/README.md), [versions-after](УП04/День_16/versions-after.txt) |
+| 16 | Испытания и откат | [README](УП04/День_16/README.md), [versions-after](УП04/День_16/versions-after.txt), [diff](УП04/День_16/versions.diff) |
 
 ## Агент
 
