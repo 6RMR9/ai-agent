@@ -1,0 +1,67 @@
+ОТЧЁТ ПО ПРАКТИЧЕСКОЙ РАБОТЕ № 2
+Ubuntu Server: от первой настройки сети до работающего сервиса
+Выполнил: Баулин Лука Алексеевич
+Логин: fear
+Виртуальная машина: fear
+Дата: 06.12.2026
+
+1. ПАСПОРТ СЕРВЕРА
+Пользователь: fear
+Имя сервера: fear
+ОС: Ubuntu Server 24.04.1 LTS
+Ядро: 6.8.0-155-generic
+Процессор: 1 логический процессор (AMD Ryzen 9 5950X)
+Память: всего 1,9 GiB, доступно 1,6 GiB, swap 0 B
+Диск: 24 GB, занято 2,8 GB (11%), свободно 21 GB
+Сеть: enp0s3, IPv4 10.0.2.15/24
+Шлюз: 10.0.2.2
+DNS: работает
+Права sudo: есть
+
+2. СЕТЬ
+ip -br addr: enp0s3, 10.0.2.15/24.
+ip route: default via 10.0.2.2.
+ping -c 4 1.1.1.1: 4 из 4, потери 0%.
+ping -c 4 ubuntu.com: 4 из 4, потери 0%.
+getent hosts ubuntu.com: имя разрешается.
+curl -I https://ubuntu.com: HTTP-ответ получен.
+Вывод: сеть, DNS и HTTPS работают. ping и интернет — не одно и то же: ICMP может быть заблокирован, а HTTPS работать.
+
+3. ПАПКИ ПРОЕКТА
+app — код приложения.
+docs — документы (about.txt, network.txt).
+logs — журналы (server.log).
+backup — резервные копии.
+
+4. ВЕРСИИ
+Python 3.12.3, pip 24.0, Git 2.43.0, curl 8.5.0.
+apt update обновляет список пакетов, apt upgrade устанавливает обновления.
+sudo нужен для изменения системы, для файлов проекта — нет.
+
+5. ВИРТУАЛЬНОЕ ОКРУЖЕНИЕ
+Создание: python3 -m venv .venv.
+Активация: source .venv/bin/activate.
+Внутри окружения which python: /home/fear/ai_service/.venv/bin/python.
+После deactivate which python путь не выводит: системный интерпретатор называется python3.
+Окружение изолирует библиотеки проекта от системного Python.
+
+6. HTTP-СЕРВИС
+GET / — Hello from Ubuntu Server, 200.
+GET /health — OK, 200.
+GET /time — текущая дата и время, 200.
+GET /about — Service: Baulin Luka, 200.
+GET /unknown — Not found, 404.
+
+7. НЕИСПРАВНОСТИ
+1) Сервис остановлен: curl вернул Couldn't connect to server.
+2) Порт занят: OSError [Errno 98] Address already in use.
+3) Неверный путь: 404 Not Found, сервер исправен.
+4) Ошибка в коде: NameError: name 'unknown' is not defined; строка восстановлена, /health снова OK.
+
+8. РЕЗЕРВНАЯ КОПИЯ
+Архив ai_service_backup.tar.gz содержит app/server.py, docs/about.txt, docs/network.txt.
+.venv не архивировали: окружение создаётся заново.
+Архив распакован в ~/ai_restore; diff не вывел различий.
+
+9. ВЫВОД
+Сервер настроен, сеть и DNS работают, Python-окружение создано, HTTP-сервис отвечает на /, /health, /time, /about и возвращает 404 для неизвестного пути. Неисправности разобраны, резервная копия проверена. Работа выполнена полностью.
