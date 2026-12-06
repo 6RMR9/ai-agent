@@ -31,7 +31,7 @@
 - **Модель:** GigaChat-2.
 - **Поставщик:** Сбер (GigaChat).
 - **Scope:** `GIGACHAT_API_PERS`.
-- **Библиотека:** `gigachat` 0.2.4.
+- **Библиотека:** `gigachat` 0.2.4, `python-dotenv` 1.2.4.
 - **Сертификат:** `certs/russian_trusted_root_ca.pem` (Russian Trusted Root CA).
 
 ## 5. Компоненты
@@ -80,12 +80,28 @@
    │ вопрос
    ▼
 Терминал / Docker-контейнер my-ai-agent:1.0
-   │  main.py + prompts/system.txt + data/knowledge.txt
-   ▼
-GigaChat API (GigaChat-2)
-   │ ответ
-   ▼
-Пользователь
+   │ main.py → tools.run_agent
+   ├── инструмент remaining → числовой ответ
+   └── RAG: store.search (TF-IDF, SQLite)
+          │ top-3 фрагмента
+          ▼
+       GigaChat API (GigaChat-2) + prompts/system.txt
+          │ ответ
+          ▼
+       ответ + список источников
 ```
 
-Локальные файлы `data/knowledge.txt` и `prompts/system.txt` добавляются в системный промпт. Сертификат используется для проверки TLS, ключ передаётся через переменные окружения.
+Локальная база `knowledge_base.db` хранит фрагменты и TF-IDF-векторы. `prompts/system.txt` задаёт правила ответа, сертификат используется для TLS, ключ передаётся через переменные окружения.
+
+## 10. База знаний SQLite и RAG
+
+- **Файл:** `knowledge_base.db` (не в Git).
+- **Таблица:** `chunks(id INTEGER PRIMARY KEY, source TEXT UNIQUE, content TEXT, embedding TEXT, model TEXT)`.
+- **Корпус:** `knowledge/ubuntu_server.txt`, `network.txt`, `python_venv.txt` (112–122 слова).
+- **Фрагменты:** 80 слов, шаг 60, всего 7 записей.
+- **Модель векторов:** `tf-idf-v1`.
+- **Поиск:** косинусное сходство, top-3.
+- **Модули:** `store.py` (база/поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py`.
+- **Docker:** том `./knowledge_base.db:/app/knowledge_base.db`.
+
+Схема таблицы создаётся в `store.py`; при изменении корпуса базу нужно пересобрать. `remaining(a, b)` проверяет числа 0…1e9 и отклоняет отрицательные.

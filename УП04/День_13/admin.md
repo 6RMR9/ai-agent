@@ -114,3 +114,27 @@ sudo docker compose run --rm --no-deps --entrypoint python agent -m pip check
 - Не использовать `docker compose down -v`: можно удалить данные.
 - Не добавлять пользователя в группу docker без необходимости: используется `sudo docker`.
 - Не публиковать `.env` и журналы с вопросами.
+
+## 12. База знаний SQLite
+
+Файл `knowledge_base.db` создаётся из `knowledge/*.txt` и не входит в Git.
+
+На хосте:
+
+```bash
+cd ~/projects/ai-agent/УП01/AI-Agent
+python store.py
+```
+
+В Docker база монтируется томом `./knowledge_base.db:/app/knowledge_base.db`:
+
+```bash
+sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
+sudo docker compose run -T --rm agent < questions_rag.txt
+```
+
+Ожидаемый результат: `Записано фрагментов: 7`, ответы с источниками, Tool `remaining` возвращает 700.0. После изменения корпуса базу нужно пересобрать. Проверка:
+
+```bash
+sudo docker compose run -T --rm --entrypoint python agent -c "import sqlite3; print(sqlite3.connect('knowledge_base.db').execute('select count(*) from chunks').fetchone())"
+```
