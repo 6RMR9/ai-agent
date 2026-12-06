@@ -1,11 +1,15 @@
+import logging
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
+from tools import run_agent
+
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env", override=True)
+
 CREDENTIALS = os.getenv("GIGACHAT_CREDENTIALS", "")
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
 MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2")
@@ -15,34 +19,17 @@ if os.path.isabs(CA_SETTING):
 else:
     CA_FILE = str(BASE_DIR / CA_SETTING)
 
-
-def load_text(path):
-    # Читаем текстовый файл целиком
-    with open(path, "r", encoding="utf-8") as file:
-        return file.read().strip()
-
-
-def ask_gigachat(client, question, system_prompt):
-    # Отправляем вопрос в GigaChat вместе с базой знаний
-    response = client.chat.create({
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": question},
-        ],
-        "temperature": 0.0,
-    })
-    return response.messages[0].content[0].text
+logging.basicConfig(
+    filename=str(BASE_DIR / "agent.log"),
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
 
 
 def main():
     if CREDENTIALS == "":
         print("Ошибка: не задан GIGACHAT_CREDENTIALS в файле .env")
         return
-
-    system_prompt = load_text(BASE_DIR / "prompts" / "system.txt")
-    knowledge = load_text(BASE_DIR / "data" / "knowledge.txt")
-    full_prompt = system_prompt + "\n\nБаза знаний:\n" + knowledge
 
     print("ИИ-агент «База знаний Ubuntu» на GigaChat")
     print("Модель: " + MODEL)
@@ -68,11 +55,17 @@ def main():
             if question == "":
                 print("Агент: ошибка, пустой запрос. Введите вопрос.")
                 continue
+
             try:
-                answer = ask_gigachat(client, question, full_prompt)
-                print("Агент: " + answer)
+                tool, answer, sources = run_agent(client, question)
+                print("Инструмент:", tool)
+                print(answer)
+                print("Найденные источники:", sources)
+                logging.info("Успех: %s", tool)
             except Exception as error:
-                print("Агент: ошибка GigaChat: " + str(error))
+                logging.error("Сбой: %s", type(error).__name__)
+                print("Ошибка запроса. Проверьте настройки и сеть.")
+                continue
 
 
 if __name__ == "__main__":

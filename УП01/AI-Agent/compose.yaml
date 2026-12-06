@@ -4,5 +4,7 @@ services:
     image: my-ai-agent:1.0
     env_file:
       - .env
+    volumes:
+      - ./knowledge_base.db:/app/knowledge_base.db
     stdin_open: true
     tty: true

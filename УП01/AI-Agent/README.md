@@ -1,23 +1,25 @@
 # AI-агент «База знаний Ubuntu» на GigaChat
 
 Учебный ИИ-агент, который отвечает на вопросы об Ubuntu Server.
-Агент отправляет вопрос и локальную базу знаний в **GigaChat** и показывает ответ модели.
+Агент ищет нужные фрагменты в локальной базе SQLite, передаёт их GigaChat и возвращает ответ с источниками.
 
 ## Как работает
 
 1. Пользователь вводит вопрос.
-2. Агент читает системный промпт `prompts/system.txt` и базу знаний `data/knowledge.txt`.
-3. Вопрос и база знаний отправляются в GigaChat через официальную библиотеку `gigachat`.
-4. Ответ модели выводится в терминале.
+2. `store.py` заранее строит базу `knowledge_base.db` из текстов `knowledge/*.txt`.
+3. Вопрос превращается в TF-IDF-вектор, в SQLite ищутся три ближайших фрагмента.
+4. Найденный контекст и вопрос отправляются в GigaChat-2.
+5. Агент печатает ответ, список источников и название инструмента.
 
-Других моделей и локального режима нет: агент работает строго на GigaChat.
+Дополнительно агент умеет выбирать инструмент `remaining` — посчитать остаток свободного места по двум числам.
 
 ## Требования
 
-- Python 3.10 или новее (проверено на Python 3.12.3);
+- Python 3.10 или новее (проверено на 3.12.3);
+- модуль `sqlite3` (входит в стандартную библиотеку Python);
 - ключ авторизации GigaChat (`GIGACHAT_CREDENTIALS`);
-- доступ в интернет;
-- сертификат Russian Trusted Root CA (лежит в `certs/russian_trusted_root_ca.pem`).
+- интернет для обращения к API;
+- сертификат Russian Trusted Root CA в `certs/`.
 
 ## Установка
 
@@ -39,8 +41,6 @@ python -m pip install -r requirements.txt
 
 ## Настройка
 
-Скопируйте шаблон и заполните ключ:
-
 ```bash
 cp .env.example .env
 nano .env
@@ -55,16 +55,27 @@ GIGACHAT_MODEL=GigaChat-2
 GIGACHAT_CA_BUNDLE_FILE=certs/russian_trusted_root_ca.pem
 ```
 
-Файл `.env` не публикуется в GitHub. В репозитории есть только `.env.example` с пустым ключом.
+Файл `.env` не публикуется. В репозитории есть только `.env.example` с пустым ключом.
 
-## Сертификат
-
-Сертификат уже лежит в проекте. При необходимости его можно установить в систему:
+## Сборка базы знаний
 
 ```bash
-sudo cp certs/russian_trusted_root_ca.pem /usr/local/share/ca-certificates/russian_trusted_root_ca.crt
-sudo update-ca-certificates
+python store.py
 ```
+
+Скрипт читает `knowledge/*.txt`, делит текст на фрагменты по 80 слов с шагом 60,
+считает веса TF-IDF и записывает их в `knowledge_base.db`.
+Ожидаемый результат: `Записано фрагментов: N`, затем поиск по введённому вопросу.
+
+Пример:
+
+```text
+Записано фрагментов: 7
+Вопрос: Что такое DNS?
+0.103 network.txt#1 IP-адрес — это числовой адрес...
+```
+
+База `knowledge_base.db` не входит в Git: её можно создать заново из текстов.
 
 ## Запуск
 
@@ -74,20 +85,35 @@ python main.py
 
 Пример:
 
-```
+```text
 ИИ-агент «База знаний Ubuntu» на GigaChat
 Модель: GigaChat-2
 Введите вопрос или «выход» для выхода.
 
-Вы: Что такое DNS?
-Агент: DNS — это система доменных имён...
+Вы: Есть ли в Ubuntu Server графический рабочий стол?
+Инструмент: search
+Нет, в Ubuntu Server 24.04 по умолчанию нет графического рабочего стола...
+Найденные источники: ['ubuntu_server.txt#2', 'ubuntu_server.txt#1']
+
+Вы: На диске всего 1000 ГБ, занято 300 ГБ. Сколько свободно?
+Инструмент: remaining
+700.0
+Найденные источники: []
 ```
 
-Выход — команда `/exit`, `exit` или `выход`.
+Выход: `/exit`, `exit`, `quit`, `выход`.
+
+## Инструмент remaining
+
+Модель выбирает инструмент и возвращает JSON. Код проверяет имя инструмента и числа:
+
+- `remaining(a, b)` — возвращает `a - b`, округлённое до двух знаков;
+- отрицательные числа и значения больше 1e9 отклоняются;
+- при ошибке агент пишет «Ошибка запроса. Проверьте настройки и сеть.» и продолжает работу.
 
 ## Запуск в Docker
 
-Сборка образа:
+Сборка:
 
 ```bash
 sudo docker build -t my-ai-agent:1.0 .
@@ -99,13 +125,30 @@ sudo docker build -t my-ai-agent:1.0 .
 sudo docker run -it --name my-ai-run --env-file .env my-ai-agent:1.0
 ```
 
-Внутри контейнера работают те же команды: вопрос, `/exit` или `выход`.
+Для работы с базой смонтируйте её в контейнер:
+
+```bash
+sudo docker run -it --name my-ai-run \
+  --env-file .env \
+  -v "$PWD/knowledge_base.db:/app/knowledge_base.db" \
+  my-ai-agent:1.0
+```
+
+Первый запуск базы внутри контейнера:
+
+```bash
+sudo docker run --rm --entrypoint python \
+  -v "$PWD/knowledge_base.db:/app/knowledge_base.db" \
+  my-ai-agent:1.0 store.py
+```
+
 Сертификат `certs/russian_trusted_root_ca.pem` включён в образ, `.env` исключён через `.dockerignore`.
 
 ## Запуск через Docker Compose
 
 ```bash
 sudo docker compose build
+sudo docker compose run --rm --entrypoint python agent store.py
 sudo docker compose run --rm agent
 ```
 
@@ -115,19 +158,29 @@ sudo docker compose run --rm agent
 sudo docker compose down
 ```
 
+`compose.yaml` монтирует `knowledge_base.db` в `/app/knowledge_base.db`, поэтому база сохраняется между запусками.
+
 ## Ограничения
 
-- без ключа `GIGACHAT_CREDENTIALS` агент не запускается;
-- ответ зависит от доступности API GigaChat;
-- модель может ошибаться, поэтому команды нужно проверять;
-- история диалога не сохраняется между запусками.
+- TF-IDF ищет по словам, а не по смыслу; синонимы могут не совпасть.
+- Без ключа `GIGACHAT_CREDENTIALS` агент не запускается.
+- Ответ зависит от доступности GigaChat API.
+- История диалога не сохраняется между запусками.
+- Модель может ошибаться, ответы нужно проверять по источникам.
+- GPU не требуется.
 
 ## Файлы проекта
 
-- `main.py` — код агента;
-- `list_models.py` — проверка доступных моделей GigaChat;
+- `main.py` — CLI и цикл обработки вопросов;
+- `store.py` — построение базы SQLite и TF-IDF-поиск;
+- `rag.py` — поиск + запрос к GigaChat;
+- `tools.py` — выбор инструмента и `remaining`;
+- `prompts.py` — загрузка системного промпта;
+- `list_models.py` — список доступных моделей;
 - `requirements.txt` — библиотеки;
-- `data/knowledge.txt` — база знаний;
+- `knowledge/` — три текстовых документа;
+- `data/knowledge.txt` — старый текстовый контекст;
 - `prompts/system.txt` — инструкция для GigaChat;
 - `certs/russian_trusted_root_ca.pem` — корневой сертификат;
+- `Dockerfile`, `.dockerignore`, `compose.yaml` — контейнеризация;
 - `.env.example` — пример настроек.

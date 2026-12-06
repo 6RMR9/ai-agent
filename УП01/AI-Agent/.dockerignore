@@ -11,3 +11,4 @@ chat_history.txt
 *.pem
 *.key
 !certs/russian_trusted_root_ca.pem
+knowledge_base.db*
