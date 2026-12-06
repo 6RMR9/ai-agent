@@ -102,6 +102,19 @@ sudo docker run -it --name my-ai-run --env-file .env my-ai-agent:1.0
 Внутри контейнера работают те же команды: вопрос, `/exit` или `выход`.
 Сертификат `certs/russian_trusted_root_ca.pem` включён в образ, `.env` исключён через `.dockerignore`.
 
+## Запуск через Docker Compose
+
+```bash
+sudo docker compose build
+sudo docker compose run --rm agent
+```
+
+Остановка и удаление контейнеров и сети проекта:
+
+```bash
+sudo docker compose down
+```
+
 ## Ограничения
 
 - без ключа `GIGACHAT_CREDENTIALS` агент не запускается;
