@@ -4,13 +4,17 @@ from pathlib import Path
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
-load_dotenv()
+load_dotenv(override=True)
 
 BASE_DIR = Path(__file__).resolve().parent
 CREDENTIALS = os.getenv("GIGACHAT_CREDENTIALS", "")
 SCOPE = os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")
 MODEL = os.getenv("GIGACHAT_MODEL", "GigaChat-2")
-CA_FILE = os.getenv("GIGACHAT_CA_BUNDLE_FILE", str(BASE_DIR / "certs" / "russian_trusted_root_ca.pem"))
+CA_SETTING = os.getenv("GIGACHAT_CA_BUNDLE_FILE", "certs/russian_trusted_root_ca.pem")
+if os.path.isabs(CA_SETTING):
+    CA_FILE = CA_SETTING
+else:
+    CA_FILE = str(BASE_DIR / CA_SETTING)
 
 
 def load_text(path):
@@ -27,7 +31,7 @@ def ask_gigachat(client, question, system_prompt):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": question},
         ],
-        "temperature": 0.2,
+        "temperature": 0.0,
     })
     return response.messages[0].content[0].text
 
