@@ -36,6 +36,7 @@
 | Файл / папка | Для чего нужен | С чем связан |
 |---|---|---|
 | `main.py` | Запуск, чтение вопроса, запрос к GigaChat | `data/knowledge.txt`, `prompts/system.txt`, `.env` |
+| `list_models.py` | Выводит список доступных моделей GigaChat | `main.py`, `.env` |
 | `requirements.txt` | Список библиотек | `main.py` |
 | `README.md` | Инструкция по установке и запуску | Весь проект |
 | `.env.example` | Пример настроек без секретов | `main.py` |
