@@ -2,7 +2,7 @@
 
 ## Версии после обновления
 
-Файл `versions-after.txt`: `gigachat==0.2.4`, `python-dotenv==1.2.4`, `httpx==0.29.0`, `pydantic==2.14.4` и транзитивные пакеты. Отличается только строка `python-dotenv` (было 1.0.1).
+Файл `versions-after.txt`: `gigachat==0.2.4`, `python-dotenv==1.2.4`, `httpx==0.29.0`, `pydantic==2.14.4` и транзитивные пакеты. Отличается только строка `python-dotenv` (было 1.0.1). Полный diff — `versions.diff`.
 
 ## Пять испытаний
 

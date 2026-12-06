@@ -1,0 +1,10 @@
+--- УП04/День_15/versions-before.txt
++++ УП04/День_16/versions-after.txt
+@@ -9,6 +9,6 @@
+ pydantic==2.14.4
+ pydantic-settings==2.15.0
+ pydantic_core==2.50.5
+-python-dotenv==1.0.1
++python-dotenv==1.2.4
+ typing-inspection==0.4.5
+ typing_extensions==4.16.0
