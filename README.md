@@ -85,13 +85,18 @@ python main.py
 
 ```bash
 sudo docker build -t my-ai-agent:1.0 .
-sudo docker run -it --name my-ai-run --env-file .env my-ai-agent:1.0
+touch knowledge_base.db
+sudo docker run -it --name my-ai-run --env-file .env \
+  -v "$PWD/knowledge_base.db:/app/knowledge_base.db" \
+  my-ai-agent:1.0
 ```
 
 ### Запуск через Compose
 
 ```bash
+touch knowledge_base.db
 sudo docker compose build
+sudo docker compose run --rm --entrypoint python agent store.py
 sudo docker compose run --rm agent
 ```
 
