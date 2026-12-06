@@ -78,6 +78,37 @@ python store.py
 
 База `knowledge_base.db` не входит в Git: её можно создать заново из текстов.
 
+## Создание базы вручную
+
+Если нужно создать таблицу и проверить SQL без `store.py`, откройте `knowledge_base.db` в SQLiteStudio или выполните в Python:
+
+```python
+import sqlite3
+
+db = sqlite3.connect("knowledge_base.db")
+db.execute("""CREATE TABLE IF NOT EXISTS chunks (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL UNIQUE,
+    content TEXT NOT NULL,
+    embedding TEXT NOT NULL,
+    model TEXT NOT NULL
+)""")
+db.commit()
+```
+
+Проверка и временная запись:
+
+```sql
+INSERT INTO chunks(source, content, embedding, model)
+VALUES ('demo#1', 'Учебная запись', '[0.1, 0.2]', 'demo');
+SELECT id, source, content FROM chunks;
+UPDATE chunks SET content='Проверка изменения' WHERE source='demo#1';
+DELETE FROM chunks WHERE source='demo#1';
+SELECT COUNT(*) FROM chunks;
+```
+
+После ручной проверки запустите `python store.py` — он создаст таблицу при необходимости, удалит временные строки и запишет 7 настоящих фрагментов с `model='tf-idf-v1'`.
+
 ## Запуск
 
 ```bash
@@ -129,6 +160,7 @@ sudo docker run -it --name my-ai-run --env-file .env my-ai-agent:1.0
 Для работы с базой смонтируйте её в контейнер:
 
 ```bash
+touch knowledge_base.db
 sudo docker run -it --name my-ai-run \
   --env-file .env \
   -v "$PWD/knowledge_base.db:/app/knowledge_base.db" \
@@ -138,16 +170,20 @@ sudo docker run -it --name my-ai-run \
 Первый запуск базы внутри контейнера:
 
 ```bash
+touch knowledge_base.db
 sudo docker run --rm --entrypoint python \
   -v "$PWD/knowledge_base.db:/app/knowledge_base.db" \
   my-ai-agent:1.0 store.py
 ```
+
+`touch` создаёт пустой файл. Без него Docker может создать на месте файла каталог `knowledge_base.db`, и SQLite не сможет открыть базу.
 
 Сертификат `certs/russian_trusted_root_ca.pem` включён в образ, `.env` исключён через `.dockerignore`.
 
 ## Запуск через Docker Compose
 
 ```bash
+touch knowledge_base.db
 sudo docker compose build
 sudo docker compose run --rm --entrypoint python agent store.py
 sudo docker compose run --rm agent
@@ -177,7 +213,8 @@ sudo docker compose down
 - `rag.py` — поиск + запрос к GigaChat;
 - `tools.py` — выбор инструмента и `remaining`;
 - `prompts.py` — загрузка системного промпта;
-- `list_models.py` — список доступных моделей;
+- `check_models.py` — список доступных моделей;
+- `list_models.py` — старый вариант проверки моделей;
 - `requirements.txt` — библиотеки;
 - `knowledge/` — три текстовых документа;
 - `data/knowledge.txt` — старый текстовый контекст;
