@@ -2,8 +2,8 @@
 
 ## 1. Название и назначение
 
-- **Название:** AI-агент «База знаний Ubuntu».
-- **Назначение:** отвечать на вопросы об Ubuntu Server, локальной сети и Python-окружении.
+- **Название:** ИИ-помощник по Python, Git и Pandas.
+- **Назначение:** отвечать на вопросы по Python, Git и Pandas.
 - **Тип:** консольный агент, работающий в Docker-контейнере.
 
 ## 2. Версия проекта
@@ -42,7 +42,7 @@
 | `check_models.py` | Вывод доступных моделей GigaChat с проверкой сертификата |
 | `list_models.py` | Старый упрощённый вывод моделей |
 | `requirements.txt` | Зависимости: gigachat, python-dotenv |
-| `data/knowledge.txt` | База знаний, передаётся в системный промпт |
+| `knowledge/*.txt` | База знаний, передаётся в системный промпт |
 | `prompts/system.txt` | Инструкция для модели |
 | `certs/russian_trusted_root_ca.pem` | Проверка TLS GigaChat |
 | `Dockerfile` | Сборка образа с Python и зависимостями |
@@ -83,7 +83,7 @@
 Терминал / Docker-контейнер my-ai-agent:1.0
    │ main.py → tools.run_agent
    ├── инструмент remaining → числовой ответ
-   └── RAG: store.search (TF-IDF, SQLite)
+   └── RAG: search.search (TF-IDF, SQLite)
           │ top-3 фрагмента
           ▼
        GigaChat API (GigaChat-2) + prompts/system.txt
@@ -92,17 +92,17 @@
        ответ + список источников
 ```
 
-Локальная база `knowledge_base.db` хранит фрагменты и TF-IDF-векторы. `prompts/system.txt` задаёт правила ответа, сертификат используется для TLS, ключ передаётся через переменные окружения.
+Локальная база `knowledge_base.db` хранит чанки; TF-IDF считается в search.py. `prompts/system.txt` задаёт правила ответа, сертификат используется для TLS, ключ передаётся через переменные окружения.
 
 ## 10. База знаний SQLite и RAG
 
 - **Файл:** `knowledge_base.db` (не в Git).
-- **Таблица:** `chunks(id INTEGER PRIMARY KEY, source TEXT UNIQUE, content TEXT, embedding TEXT, model TEXT)`.
-- **Корпус:** `knowledge/ubuntu_server.txt`, `network.txt`, `python_venv.txt` (112–122 слова).
-- **Фрагменты:** 80 слов, шаг 60, всего 7 записей.
+- **Таблица:** `chunks(id INTEGER PRIMARY KEY, source TEXT, chunk_id INTEGER, content TEXT, model TEXT, UNIQUE(source, chunk_id))`.
+- **Корпус:** `knowledge/python_base.txt`, `python_lang.txt`, `git_base.txt`, `git_remote.txt`, `pandas_base.txt`, `pandas_analysis.txt` (66–117 слов).
+- **Фрагменты:** 300 символов, перекрытие 50, всего 17 записей.
 - **Модель векторов:** `tf-idf-v1`.
 - **Поиск:** косинусное сходство, top-3.
-- **Модули:** `store.py` (база/поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py`.
+- **Модули:** `store.py` (база), `search.py` (поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py`.
 - **Docker:** том `./knowledge_base.db:/app/knowledge_base.db`.
 
 Схема таблицы создаётся в `store.py`; при изменении корпуса базу нужно пересобрать. `remaining(a, b)` проверяет числа 0…1e9 и отклоняет отрицательные.

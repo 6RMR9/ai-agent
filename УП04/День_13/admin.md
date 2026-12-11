@@ -63,7 +63,7 @@ sudo docker compose build
 sudo docker compose run --rm agent
 ```
 
-Введите вопрос, например `What is DNS?`. Ожидаемый результат: ответ GigaChat-2. Выход: `/exit`, `exit`, `quit`, `выход`.
+Введите вопрос, например `Что делает git commit?`. Ожидаемый результат: ответ GigaChat-2. Выход: `/exit`, `exit`, `quit`, `выход`.
 
 ## 7. Остановка и повторный запуск
 
@@ -136,7 +136,7 @@ sudo docker compose run -T --rm agent < questions_rag.txt
 
 `touch` обязателен при первом запуске: иначе Docker создаст каталог с именем `knowledge_base.db`.
 
-Ожидаемый результат: `Записано фрагментов: 7`, ответы с источниками, Tool `remaining` возвращает 700.0. После изменения корпуса базу нужно пересобрать. Проверка:
+Ожидаемый результат: `Записано фрагментов: 17`, ответы с источниками, Tool `remaining` возвращает 700.0. После изменения корпуса базу нужно пересобрать. Проверка:
 
 ```bash
 sudo docker compose run -T --rm --entrypoint python agent -c "import sqlite3; print(sqlite3.connect('knowledge_base.db').execute('select count(*) from chunks').fetchone())"
