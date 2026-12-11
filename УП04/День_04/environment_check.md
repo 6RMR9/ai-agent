@@ -20,7 +20,7 @@
 |---|---|---|
 | Python 3.12.3 | Да | Да |
 | gigachat 0.2.4 | Да | Да |
-| python-dotenv 1.2.4 | Да | Да |
+| python-dotenv 1.0.1 | Да | Да |
 | main.py | Да | Да |
 | knowledge/*.txt | Да | Да |
 | prompts/system.txt | Да | Да |

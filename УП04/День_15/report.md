@@ -3,7 +3,7 @@
 ## 1. Среда выполнения
 
 - Хост: Windows 11 (вместо ROSA Linux из инструкции).
-- Гостевая система: Ubuntu Server 24.04.1 LTS в VirtualBox, Docker 29.10.1, Compose v5.8.1.
+- Гостевая система: Ubuntu Server 24.04.1 LTS в VMware, Docker 29.10.1, Compose v5.8.1.
 - Python на хосте: 3.12.10; Python в образе: 3.12.16.
 - SQLiteStudio на хосте недоступен; SQL-проверки выполнены модулем `sqlite3` Python.
 - Docker в ВМ запускается через `sudo`; пользователь в группу docker не добавлялся.

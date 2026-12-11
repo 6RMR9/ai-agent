@@ -31,7 +31,7 @@ python -m pip install -r requirements.txt
 Установлены:
 
 - `gigachat` 0.2.4;
-- `python-dotenv` 1.2.4;
+- `python-dotenv` 1.0.1;
 - транзитивные зависимости `httpx`, `pydantic`, `pydantic-settings`.
 
 ## Проверка

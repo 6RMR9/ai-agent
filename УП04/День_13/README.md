@@ -21,7 +21,7 @@
 - `docker version` — 29.10.1.
 - `docker compose version` — v5.8.1.
 - `docker compose config --quiet` — без ошибок.
-- `requirements.txt` — `gigachat==0.2.4`, `python-dotenv==1.2.4`.
+- `requirements.txt` — `gigachat==0.2.4`, `python-dotenv==1.0.1`.
 - `git rev-parse --short HEAD` — `ae14c7f`.
 
 ## Нерешённые проблемы

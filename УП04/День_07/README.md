@@ -12,6 +12,8 @@
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
@@ -23,8 +25,9 @@ CMD ["python","main.py"]
 - `FROM` — базовый образ Python 3.12 без лишних пакетов;
 - `WORKDIR` — рабочий каталог `/app` внутри контейнера;
 - `ENV` — вывод Python без буферизации;
+- `RUN apt-get ...` — установка `libgomp1` (OpenMP-библиотека для NumPy и scikit-learn) и очистка кэша apt;
 - `COPY requirements.txt .` — копирование списка зависимостей;
-- `RUN` — установка `gigachat` и `python-dotenv` при сборке;
+- `RUN pip install ...` — установка `gigachat`, `python-dotenv`, `scikit-learn` и остальных зависимостей при сборке;
 - `COPY . .` — копирование кода с учётом `.dockerignore`;
 - `CMD` — запуск `python main.py` в JSON-форме.
 
@@ -44,9 +47,10 @@ chat_history.txt
 *.pem
 *.key
 !certs/russian_trusted_root_ca.pem
+knowledge_base.db*
 ```
 
-Исключены виртуальное окружение, `.env`, Git, кэш, журналы и приватные ключи. Публичный корневой сертификат GigaChat `certs/russian_trusted_root_ca.pem` оставлен в контексте: он нужен агенту для проверки TLS. Это не секрет.
+Исключены виртуальное окружение, `.env`, Git, кэш, журналы, файлы базы `knowledge_base.db` и приватные ключи. Публичный корневой сертификат GigaChat `certs/russian_trusted_root_ca.pem` оставлен в контексте: он нужен агенту для проверки TLS. Это не секрет.
 
 ## Сборка
 

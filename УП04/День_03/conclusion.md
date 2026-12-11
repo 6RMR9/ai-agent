@@ -11,7 +11,7 @@
 
 - Компонентов в реестре: 16.
 - Модель: GigaChat-2, поставщик — Сбер.
-- Библиотеки: `gigachat` 0.2.4, `python-dotenv` 1.2.4, `scikit-learn` 1.10.0, `numpy` 2.5.5, `scipy` 1.18.1.
+- Библиотеки: `gigachat` 0.2.4, `python-dotenv` 1.0.1, `scikit-learn` 1.10.0, `numpy` 2.5.5, `scipy` 1.18.1.
 - Внешний сервис: GigaChat API, scope `GIGACHAT_API_PERS`.
 - Сертификат: Russian Trusted Root CA.
 

@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|
 | 1 | Python | Среда выполнения | Запуск агента | 3.12.3 | `/usr/bin/python3` |
 | 2 | gigachat | Библиотека | Работа с API GigaChat | 0.2.4 | `.venv` |
-| 3 | python-dotenv | Библиотека | Чтение `.env` | 1.2.4 | `.venv` |
+| 3 | python-dotenv | Библиотека | Чтение `.env` | 1.0.1 | `.venv` |
 | 4 | httpx | Библиотека (зависимость) | HTTP-запросы | из состава gigachat | `.venv` |
 | 5 | pydantic | Библиотека (зависимость) | Проверка данных | из состава gigachat | `.venv` |
 | 6 | russian_trusted_root_ca.pem | Сертификат | Проверка TLS GigaChat | — | `certs` |

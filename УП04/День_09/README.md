@@ -16,6 +16,8 @@ services:
     image: my-ai-agent:1.0
     env_file:
       - .env
+    volumes:
+      - ./knowledge_base.db:/app/knowledge_base.db
     stdin_open: true
     tty: true
 ```
@@ -27,6 +29,7 @@ services:
 - `build: .` — сборка из Dockerfile в текущей папке;
 - `image: my-ai-agent:1.0` — имя и тег образа;
 - `env_file: - .env` — передача переменных из локального `.env` без копирования файла в образ;
+- `volumes` — монтирование файла `knowledge_base.db` в контейнер, чтобы база SQLite сохранялась между запусками;
 - `stdin_open: true` и `tty: true` — ввод и терминал для консольного агента.
 
 Ключи в `compose.yaml` не записаны.
