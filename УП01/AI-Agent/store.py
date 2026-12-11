@@ -1,84 +1,81 @@
-import json
-import math
-import re
+import csv
 import sqlite3
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "knowledge_base.db"
+KNOWLEDGE = ROOT / "knowledge"
 MODEL = "tf-idf-v1"
+CHUNK_SIZE = 300
+OVERLAP = 50
+MIN_LENGTH = 100
 
 
-def words(text):
-    return re.findall(r"\w+", text.lower())
+def split_text(text, chunk_size=CHUNK_SIZE, overlap=OVERLAP):
+    if chunk_size <= 0:
+        raise ValueError("chunk_size должен быть больше нуля")
+    if overlap < 0:
+        raise ValueError("overlap не может быть отрицательным")
+    if overlap >= chunk_size:
+        raise ValueError("overlap должен быть меньше chunk_size")
 
+    step = chunk_size - overlap
+    chunks = []
 
-def weights(texts):
-    counts = Counter()
-    for text in texts:
-        counts.update(set(words(text)))
-    return {
-        word: 1 + math.log((1 + len(texts)) / (1 + count))
-        for word, count in counts.items()
-    }
+    for start in range(0, len(text), step):
+        chunk = text[start:start + chunk_size].strip()
+        if chunk == "":
+            continue
+        if len(chunk) < MIN_LENGTH and start > 0:
+            continue
+        chunks.append(chunk)
+        if start + chunk_size >= len(text):
+            break
 
-
-def vector(text, idf):
-    counts = Counter(words(text))
-    return {word: count * idf[word] for word, count in counts.items() if word in idf}
+    return chunks
 
 
 def build():
-    parts = []
-    for path in sorted((ROOT / "knowledge").glob("*.txt")):
-        tokens = path.read_text(encoding="utf-8").split()
-        for start in range(0, len(tokens), 60):
-            text = " ".join(tokens[start:start + 80])
-            parts.append((f"{path.name}#{start // 60 + 1}", text))
-    if not parts:
-        raise ValueError("Нет документов")
-    idf = weights([text for source, text in parts])
-    rows = [
-        (source, text, json.dumps(vector(text, idf), ensure_ascii=False), MODEL)
-        for source, text in parts
-    ]
+    files = sorted(KNOWLEDGE.glob("*.txt"))
+    rows = []
+
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        chunks = split_text(text)
+        for chunk_id, chunk in enumerate(chunks, start=1):
+            rows.append((path.name, chunk_id, chunk, MODEL))
+        print(path.name, "чанков:", len(chunks))
+
+    if not rows:
+        raise ValueError("Нет документов в папке knowledge")
+
     with sqlite3.connect(str(DB)) as db:
+        db.execute("DROP TABLE IF EXISTS chunks")
         db.execute(
             "CREATE TABLE IF NOT EXISTS chunks ("
-            "id INTEGER PRIMARY KEY, source TEXT NOT NULL UNIQUE, "
-            "content TEXT NOT NULL, embedding TEXT NOT NULL, "
-            "model TEXT NOT NULL)"
+            "id INTEGER PRIMARY KEY, "
+            "source TEXT NOT NULL, "
+            "chunk_id INTEGER NOT NULL, "
+            "content TEXT NOT NULL, "
+            "model TEXT NOT NULL, "
+            "UNIQUE(source, chunk_id))"
         )
         db.execute("DELETE FROM chunks")
         db.executemany(
-            "INSERT INTO chunks (source, content, embedding, model) VALUES (?, ?, ?, ?)",
+            "INSERT INTO chunks (source, chunk_id, content, model) VALUES (?, ?, ?, ?)",
             rows,
         )
+
+    with open(ROOT / "chunks_summary.csv", "w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["source", "chunk_id", "length"])
+        for source, chunk_id, content, model in rows:
+            writer.writerow([source, chunk_id, len(content)])
+
+    print("Документов:", len(files))
     print("Записано фрагментов:", len(rows))
-
-
-def cosine(a, b):
-    norm = math.sqrt(sum(x * x for x in a.values()) * sum(y * y for y in b.values()))
-    return sum(x * b.get(word, 0) for word, x in a.items()) / norm if norm else 0.0
-
-
-def search(question, k=3):
-    if not DB.exists():
-        raise ValueError("База не создана. Запустите python store.py")
-    try:
-        with sqlite3.connect(str(DB)) as db:
-            rows = db.execute(
-                "SELECT source, content, embedding FROM chunks WHERE model=?", (MODEL,)
-            ).fetchall()
-    except sqlite3.OperationalError as error:
-        raise ValueError("Нет таблицы chunks. Запустите python store.py") from error
-    q = vector(question, weights([text for source, text, embedding in rows]))
-    hits = [(cosine(q, json.loads(embedding)), source, text) for source, text, embedding in rows]
-    return sorted([hit for hit in hits if hit[0] > 0], reverse=True)[:k]
+    print("Сводка сохранена в chunks_summary.csv")
 
 
 if __name__ == "__main__":
     build()
-    for score, source, text in search(input("Вопрос: ")):
-        print(round(score, 3), source, text[:120])

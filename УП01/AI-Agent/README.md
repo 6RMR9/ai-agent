@@ -1,20 +1,21 @@
-# AI-агент «База знаний Ubuntu»
+# ИИ-помощник по Python, Git и Pandas
 
-> GigaChat-2 · SQLite · TF-IDF · RAG · Tool
+> GigaChat-2 · SQLite · TF-IDF · RAG · Tool · Docker
 
 ![GigaChat](https://img.shields.io/badge/GigaChat-2-1F4E79?style=flat-square)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white&style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white&style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white&style=flat-square)
 
-Учебный агент отвечает на вопросы об Ubuntu Server, локальной сети и Python-окружении. Он ищет фрагменты в локальной базе SQLite, передаёт их в GigaChat и показывает источники. Отдельный инструмент `remaining` считает остаток свободного места.
+Учебный помощник отвечает на вопросы по Python, Git и Pandas. Он ищет фрагменты в локальной базе SQLite, передаёт их в GigaChat-2 и показывает источники. Отдельный инструмент `remaining` считает остаток свободного места. Чат помнит историю, поддерживает команды `история`, `очистить` и `выход`.
 
 ## Коротко
 
-- **База:** 3 текстовых документа, 7 фрагментов, модель `tf-idf-v1`.
+- **База:** 6 текстовых документов, 17 чанков, модель `tf-idf-v1`.
 - **Поиск:** TF-IDF и косинусное сходство, top-3 фрагмента.
-- **RAG:** найденный контекст + вопрос → GigaChat-2 → ответ со списком источников.
+- **RAG:** найденный контекст + история + вопрос → GigaChat-2 → ответ со списком источников.
 - **Tool:** `remaining(a, b)` с проверкой чисел и обработкой ошибок.
+- **Чат:** история до трёх последних пар, команды `история`, `очистить`, `выход`.
 - **Запуск:** локально, в Docker и через Docker Compose.
 - **Безопасность:** `.env`, ключи и база в Git не попадают.
 
@@ -26,10 +27,10 @@
   ▼
 main.py → tools.run_agent
   ├── remaining → числовой ответ
-  └── search → store.search (TF-IDF + SQLite)
+  └── search → search.search (SQLite + TF-IDF)
                  │ top-3 фрагмента
                  ▼
-              rag.ask → GigaChat-2
+              rag.rag_answer → GigaChat-2
                  │
                  ▼
            ответ + источники
@@ -37,13 +38,14 @@ main.py → tools.run_agent
 
 | Модуль | Назначение |
 |---|---|
-| `main.py` | CLI, цикл вопросов, логирование в `agent.log` |
-| `store.py` | построение базы, TF-IDF-векторы, поиск |
+| `main.py` | CLI, история диалога, команды, логирование в `agent.log` |
+| `store.py` | построение SQLite-базы из `knowledge/*.txt` |
+| `search.py` | TF-IDF и косинусное сходство по чанкам из SQLite |
 | `rag.py` | формирование контекста и запрос к GigaChat |
 | `tools.py` | выбор инструмента, `remaining`, валидация чисел |
 | `prompts.py` | загрузка системного промпта |
 | `check_models.py` | список моделей, доступных ключу |
-| `knowledge/*.txt` | корпус из трёх документов |
+| `knowledge/*.txt` | корпус из шести документов |
 | `knowledge_base.db` | SQLite-база, в Git не входит |
 | `Dockerfile`, `compose.yaml` | контейнеризация и том для базы |
 
@@ -93,23 +95,26 @@ python main.py
 
 | Документ | Слов | Тема |
 |---|---:|---|
-| `ubuntu_server.txt` | 118 | Ubuntu Server, команды, обновления |
-| `network.txt` | 122 | IP, DNS, шлюз, HTTP |
-| `python_venv.txt` | 112 | виртуальное окружение Python |
+| `python_base.txt` | 66 | основы Python и виртуальное окружение |
+| `python_lang.txt` | 117 | списки, словари, условия, циклы |
+| `git_base.txt` | 56 | основы Git и коммиты |
+| `git_remote.txt` | 95 | удалённый репозиторий, ветки, `.gitignore` |
+| `pandas_base.txt` | 89 | Series, DataFrame и CSV |
+| `pandas_analysis.txt` | 70 | фильтрация, сортировка, groupby |
 
-`store.py` делит текст на фрагменты по 80 слов с шагом 60, считает TF-IDF и записывает 7 строк с `model='tf-idf-v1'`.
+`store.py` делит текст на чанки по 300 символов с перекрытием 50, создаёт SQLite-базу и записывает 17 строк с `model='tf-idf-v1'`.
 
 Схема таблицы `chunks`:
 
 | Поле | Тип | Назначение |
 |---|---|---|
 | `id` | `INTEGER PRIMARY KEY` | номер строки |
-| `source` | `TEXT NOT NULL UNIQUE` | имя файла и номер фрагмента |
-| `content` | `TEXT NOT NULL` | текст фрагмента |
-| `embedding` | `TEXT NOT NULL` | TF-IDF-вектор в JSON |
+| `source` | `TEXT NOT NULL` | имя исходного документа |
+| `chunk_id` | `INTEGER NOT NULL` | номер чанка внутри документа |
+| `content` | `TEXT NOT NULL` | текст чанка |
 | `model` | `TEXT NOT NULL` | `tf-idf-v1` |
 
-Формула веса: `IDF(w) = 1 + ln((1 + N) / (1 + n_w))`, вес слова — `частота × IDF`. Поиск считает косинусное сходство и возвращает три ближайших фрагмента.
+Пара ограничений `UNIQUE(source, chunk_id)` не даёт записать один и тот же чанк дважды.
 
 Сборка базы:
 
@@ -120,48 +125,20 @@ python store.py
 Ожидаемый результат:
 
 ```text
-Записано фрагментов: 7
-Вопрос: Что такое DNS?
-0.103 network.txt#1 IP-адрес — это числовой адрес...
+python_base.txt чанков: 2
+python_lang.txt чанков: 4
+...
+Документов: 6
+Записано фрагментов: 17
+Сводка сохранена в chunks_summary.csv
 ```
 
 База `knowledge_base.db` не входит в Git: её можно создать заново из текстов.
 
-## Создание базы вручную
-
-Если нужно проверить SQL без `store.py`, откройте базу в SQLiteStudio или выполните в Python:
-
-```python
-import sqlite3
-
-db = sqlite3.connect("knowledge_base.db")
-db.execute("""CREATE TABLE IF NOT EXISTS chunks (
-    id INTEGER PRIMARY KEY,
-    source TEXT NOT NULL UNIQUE,
-    content TEXT NOT NULL,
-    embedding TEXT NOT NULL,
-    model TEXT NOT NULL
-)""")
-db.commit()
-```
-
-Проверка и временная запись:
-
-```sql
-INSERT INTO chunks(source, content, embedding, model)
-VALUES ('demo#1', 'Учебная запись', '[0.1, 0.2]', 'demo');
-SELECT id, source, content FROM chunks;
-UPDATE chunks SET content='Проверка изменения' WHERE source='demo#1';
-DELETE FROM chunks WHERE source='demo#1';
-SELECT COUNT(*) FROM chunks;
-```
-
-После проверки запустите `python store.py` — он создаст таблицу при необходимости, удалит временные строки и запишет 7 настоящих фрагментов.
-
-## RAG
+## Поиск и RAG
 
 ```text
-вопрос → TF-IDF-вектор → поиск top-3 в SQLite → контекст + вопрос → GigaChat-2 → ответ + источники
+вопрос → TF-IDF по чанкам из SQLite → top-3 → контекст + история + вопрос → GigaChat-2 → ответ + источники
 ```
 
 Правила RAG:
@@ -174,10 +151,10 @@ SELECT COUNT(*) FROM chunks;
 Пример:
 
 ```text
-Вы: Есть ли в Ubuntu Server графический рабочий стол?
+Вы: Как создать виртуальное окружение?
 Инструмент: search
-Нет, в Ubuntu Server 24.04 по умолчанию нет графического рабочего стола...
-Найденные источники: ['ubuntu_server.txt#2', 'ubuntu_server.txt#1']
+Виртуальное окружение создаётся командой python3 -m venv .venv...
+Найденные источники: ['python_base.txt#2', 'python_base.txt#1']
 ```
 
 Если совпадений нет:
@@ -187,6 +164,30 @@ SELECT COUNT(*) FROM chunks;
 Инструмент: search
 В базе знаний нет данных.
 Найденные источники: []
+```
+
+## История и команды
+
+`main.py` хранит в памяти до трёх последних пар `user`/`assistant`.
+
+| Команда | Действие |
+|---|---|
+| `история` | показать количество сообщений и роли |
+| `очистить` | оставить только системное сообщение |
+| `выход`, `exit`, `quit`, `/exit` | завершить работу |
+
+`chat_history.txt` хранит текст диалога, `agent.log` — события и ошибки. Команда `очистить` не удаляет старый журнал.
+
+Пример:
+
+```text
+Вы: история
+Сообщений в истории: 5
+system
+user
+assistant
+user
+assistant
 ```
 
 ## Инструмент remaining
@@ -253,14 +254,16 @@ sudo docker compose down
 
 | Проверка | Ожидание | Факт | Статус |
 |---|---|---|---|
-| Уникальный факт | Ответ по тексту | «Нет графического рабочего стола», источники `ubuntu_server.txt#2`, `#1` | Пройдено |
-| Перефразирование | Ответ по смыслу | Ответ «нет», источники `ubuntu_server.txt#2`, `#1` | Пройдено |
+| Уникальный факт | Ответ по тексту | «Виртуальное окружение создаётся командой python3 -m venv», источники `python_base.txt#2`, `#1` | Пройдено |
+| Перефразирование | Ответ по смыслу | Ответ про venv, источники `python_base.txt#2`, `#1` | Пройдено |
 | Нет ответа в корпусе | Сообщение об отсутствии данных | «В базе знаний нет данных.» | Пройдено |
 | Tool | `700.0` | `remaining`, `700.0` | Пройдено |
-| Отрицательное число | Отказ | «Ошибка запроса…», цикл продолжается | Пройдено |
+| Отрицательное число | Отказ | «Ошибка: Некорректные числа», цикл продолжается | Пройдено |
 | Пустой ввод | Без запроса к API | «Агент: ошибка, пустой запрос. Введите вопрос.» | Пройдено |
 | Сбой API | Цикл не падает | «Ошибка запроса…», новое приглашение | Пройдено |
-| Повторный запуск | База сохраняется | 7 строк, ответ на DNS | Пройдено |
+| Повторный запуск | База сохраняется | 17 строк, ответ на вопрос про venv | Пройдено |
+| История | Роли и количество | `system`, `user`, `assistant` | Пройдено |
+| Очистка | Остаётся один `system` | длина 1, следующий обмен — 3 | Пройдено |
 
 ## Диагностика
 
@@ -296,15 +299,15 @@ sudo docker compose down
 
 | Файл | Назначение |
 |---|---|
-| `main.py` | CLI и цикл обработки вопросов |
-| `store.py` | база SQLite, TF-IDF и поиск |
+| `main.py` | CLI, история и цикл обработки вопросов |
+| `store.py` | построение SQLite-базы из `knowledge/*.txt` |
+| `search.py` | TF-IDF-поиск по чанкам |
 | `rag.py` | RAG-запрос к GigaChat |
 | `tools.py` | выбор инструмента и `remaining` |
 | `prompts.py` | загрузка системного промпта |
 | `check_models.py` | список доступных моделей |
 | `list_models.py` | старый вариант проверки моделей |
-| `knowledge/` | три текстовых документа |
-| `data/knowledge.txt` | старый текстовый контекст |
+| `knowledge/` | шесть текстовых документов |
 | `prompts/system.txt` | инструкция для GigaChat |
 | `certs/russian_trusted_root_ca.pem` | корневой сертификат |
 | `Dockerfile`, `.dockerignore` | сборка образа |
