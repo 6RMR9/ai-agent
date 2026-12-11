@@ -1,6 +1,6 @@
 # Проверка среды
 
-- **Название агента:** AI-агент «База знаний Ubuntu».
+- **Название агента:** ИИ-помощник по Python, Git и Pandas.
 - **ОС хоста:** Windows 11.
 - **ОС гостя:** Ubuntu Server 24.04.1 LTS.
 - **Версия Python:** 3.12.3.
@@ -20,9 +20,9 @@
 |---|---|---|
 | Python 3.12.3 | Да | Да |
 | gigachat 0.2.4 | Да | Да |
-| python-dotenv 1.0.1 | Да | Да |
+| python-dotenv 1.2.4 | Да | Да |
 | main.py | Да | Да |
-| data/knowledge.txt | Да | Да |
+| knowledge/*.txt | Да | Да |
 | prompts/system.txt | Да | Да |
 | Сертификат Russian Trusted Root CA | Да | Да |
 | .env.example | Да | Да |

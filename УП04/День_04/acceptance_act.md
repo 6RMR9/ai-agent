@@ -1,6 +1,6 @@
 # АКТ ТЕХНИЧЕСКОЙ ПРИЁМКИ ИИ-АГЕНТА
 
-- **Название:** AI-агент «База знаний Ubuntu».
+- **Название:** ИИ-помощник по Python, Git и Pandas.
 - **Дата:** 06.12.2026.
 - **Репозиторий:** https://github.com/6RMR9/ai-agent
 - **Разработчик:** Баулин Лука Алексеевич.
@@ -9,7 +9,7 @@
 
 ## Комплектность файлов
 
-Полная: `main.py`, `requirements.txt`, `README.md`, `.env.example`, `.gitignore`, `certs/russian_trusted_root_ca.pem`, `data/knowledge.txt`, `prompts/system.txt`.
+Полная: `main.py`, `requirements.txt`, `README.md`, `.env.example`, `.gitignore`, `certs/russian_trusted_root_ca.pem`, `knowledge/*.txt`, `prompts/system.txt`.
 
 ## Документация
 
