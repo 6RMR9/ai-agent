@@ -9,7 +9,7 @@
 | Проверка доступности API | При каждом сбое и раз в неделю | Задать вопрос агенту | Ответ получен; при ошибке — проверить ключ и сеть |
 | Резервная копия перед изменениями | Перед обновлением кода или конфигурации | `git archive` по `recovery.md` | Архив около 7 KB, файлы на месте |
 | Проверка зависимостей | Перед обновлением библиотек | `sudo docker compose run --rm --no-deps --entrypoint python agent -m pip check` | `No broken requirements found` |
-| Пересборка базы знаний | После изменения `knowledge/*.txt` | `python store.py` или `docker compose run -T --rm --entrypoint python agent store.py` | `Записано фрагментов: 7`, ответы с источниками |
+| Пересборка базы знаний | После изменения `knowledge/*.txt` | `python store.py` или `docker compose run -T --rm --entrypoint python agent store.py` | `Записано фрагментов: 17`, ответы с источниками |
 | Проверка контейнеров | Раз в неделю | `sudo docker compose ps -a` | Нет лишних работающих контейнеров |
 | Проверка образов | Раз в месяц | `sudo docker images my-ai-agent` | Образ `my-ai-agent:1.0` присутствует |
 | Проверка места Docker | Раз в месяц | `sudo docker system df` | Нет резкого роста без причины |
@@ -39,8 +39,8 @@
 - Файл `knowledge_base.db` не в Git; пересобирается из `knowledge/*.txt`.
 - В Docker база монтируется томом `./knowledge_base.db:/app/knowledge_base.db`.
 - После изменения корпуса выполните `python store.py` или `docker compose run -T --rm --entrypoint python agent store.py`.
-- Проверка: `SELECT COUNT(*) FROM chunks` — 7 записей; `SELECT model, COUNT(*) FROM chunks GROUP BY model` — `tf-idf-v1`.
-- Не редактируйте `embedding` вручную и не удаляйте базу без резервной копии корпуса.
+- Проверка: `SELECT COUNT(*) FROM chunks` — 17 записей; `SELECT model, COUNT(*) FROM chunks GROUP BY model` — `tf-idf-v1`.
+- Не редактируйте `chunk_id` вручную и не удаляйте базу без резервной копии корпуса.
 
 ## Запрещено
 
