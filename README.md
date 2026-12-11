@@ -13,7 +13,7 @@
 ## Коротко
 
 - **16 дней:** Ubuntu Server, сеть, Docker, Compose, резервирование, документация, обновление и откат.
-- **Агент:** отвечает по локальной базе SQLite, использует TF-IDF, RAG и Tool `remaining`.
+- **Агент:** 6 документов и 17 чанков в SQLite, TF-IDF, RAG, Tool `remaining` и история чата.
 - **Проверено:** ответы с источниками, Tool `700.0`, пустой ввод, отрицательные числа, сбой API, откат образа.
 - **Безопасность:** `.env`, ключи, база и журналы в репозиторий не попадают.
 
@@ -26,7 +26,7 @@
 | Docker Engine | 29.10.1 |
 | Docker Compose | v5.8.1 |
 | Модель | GigaChat-2, scope `GIGACHAT_API_PERS` |
-| Библиотеки | `gigachat` 0.2.4, `python-dotenv` 1.2.4 |
+| Библиотеки | `gigachat` 0.2.4, `python-dotenv` 1.2.4, `scikit-learn` 1.10.0 |
 | Git | 2.43.0 |
 
 ## Структура
@@ -70,13 +70,13 @@
 
 ## Агент
 
-**AI-агент «База знаний Ubuntu»** отвечает на вопросы об Ubuntu Server, сети и Python-окружении.
+**ИИ-помощник по Python, Git и Pandas** отвечает на вопросы по Python, Git и Pandas, ищет фрагменты в SQLite и показывает источники.
 
 | Параметр | Значение |
 |---|---|
 | Модель | GigaChat-2, поставщик — Сбер |
 | API | `api.giga.chat`, scope `GIGACHAT_API_PERS` |
-| Библиотеки | `gigachat` 0.2.4, `python-dotenv` 1.2.4 |
+| Библиотеки | `gigachat` 0.2.4, `python-dotenv` 1.2.4, `scikit-learn` 1.10.0 |
 | Сертификат | `certs/russian_trusted_root_ca.pem` |
 | Точка входа | `main.py` |
 | Контейнер | `Dockerfile`, `.dockerignore`, `compose.yaml` |
