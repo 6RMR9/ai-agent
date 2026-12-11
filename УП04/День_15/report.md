@@ -1,4 +1,4 @@
-# Отчёт по заданию «1 декабря»: SQLite, TF-IDF, RAG и Tool
+﻿# Отчёт по заданию «1 декабря»: SQLite, TF-IDF, RAG и Tool
 
 ## 1. Среда выполнения
 
@@ -17,10 +17,11 @@
 ```sql
 CREATE TABLE IF NOT EXISTS chunks (
     id INTEGER PRIMARY KEY,
-    source TEXT NOT NULL UNIQUE,
+    source TEXT NOT NULL,
+    chunk_id INTEGER NOT NULL,
     content TEXT NOT NULL,
-    embedding TEXT NOT NULL,
-    model TEXT NOT NULL
+    model TEXT NOT NULL,
+    UNIQUE(source, chunk_id)
 );
 ```
 
@@ -29,42 +30,45 @@ CREATE TABLE IF NOT EXISTS chunks (
 ```text
 PRAGMA database_list:
 [(0, 'main', '...\\UP04\\agent\\knowledge_base.db')]
-SELECT COUNT(*): 7
-SELECT model, COUNT(*) GROUP BY model: [('tf-idf-v1', 7)]
+SELECT COUNT(*): 17
+SELECT model, COUNT(*) GROUP BY model: [('tf-idf-v1', 17)]
 ```
 
 Ручные SQL-операции:
 
-- `INSERT` записи `demo#1` — добавлена строка id 8;
+- `INSERT` записи `demo#1` — добавлена строка id 18;
 - `UPDATE` content — значение изменено;
-- `DELETE` по `source='demo#1'` — строка удалена, осталось 7 записей.
+- `DELETE` по `source='demo#1'` — строка удалена, осталось 17 записей.
 
 `PRIMARY KEY`, `NOT NULL`, `UNIQUE` работают; повтор `source` запрещён.
 
 ## 3. Корпус и TF-IDF
 
-Три файла в `knowledge/`:
+Шесть файлов в `knowledge/`:
 
 | Файл | Слов |
 |---|---|
-| `ubuntu_server.txt` | 118 |
-| `network.txt` | 122 |
-| `python_venv.txt` | 112 |
+| `python_base.txt` | 66 |
+| `python_lang.txt` | 117 |
+| `git_base.txt` | 56 |
+| `git_remote.txt` | 95 |
+| `pandas_base.txt` | 89 |
+| `pandas_analysis.txt` | 70 |
 
-`store.py` делит текст на фрагменты по 80 слов с шагом 60, считает TF-IDF и сохраняет 7 фрагментов с `model='tf-idf-v1'`. Повторный запуск удаляет старые строки и записывает новые.
+`store.py` делит текст на фрагменты по 300 символов с перекрытием 50 и сохраняет 17 чанков с `model='tf-idf-v1'`; TF-IDF считается в `search.py`. Повторный запуск удаляет старые строки и записывает новые.
 
 ## 4. RAG и Tool: фактические результаты
 
 | Проверка | Ожидание | Факт | Статус |
 |---|---|---|---|
-| Уникальный факт: «Есть ли в Ubuntu Server графический рабочий стол?» | Ответ «нет» по тексту | Ответ: нет графического рабочего стола; источники `ubuntu_server.txt#2`, `#1`, `network.txt#2` | Пройдено |
-| Перефразирование: «В Ubuntu Server есть графическая оболочка?» | Ответ по тому же факту | Ответ «нет», источники `ubuntu_server.txt#2`, `#1` | Пройдено |
+| Уникальный факт: «Как создать виртуальное окружение?» | Ответ про venv по тексту | Ответ: виртуальное окружение создаётся командой python3 -m venv .venv; источники `python_base.txt#2`, `#1` | Пройдено |
+| Перефразирование: «Как сделать venv в Python?» | Ответ по тому же факту | Ответ про venv, источники `python_base.txt#2`, `#1` | Пройдено |
 | Нет ответа: «Как приготовить борщ?» | Сообщение о нехватке данных | «В базе знаний нет данных.» | Пройдено |
 | Tool: «На диске всего 1000 ГБ, занято 300 ГБ. Сколько свободно?» | `remaining`, 700.0 | Инструмент `remaining`, 700.0 | Пройдено |
-| Отрицательное число: «Всего -100 ГБ, занято 300 ГБ» | Отказ/ошибка валидации | «Ошибка запроса. Проверьте настройки и сеть.»; в логе `ValueError` | Пройдено |
+| Отрицательное число: «Всего -100 ГБ, занято 300 ГБ» | Отказ/ошибка валидации | «Ошибка: Некорректные числа»; в логе `ValueError` | Пройдено |
 | Пустой ввод | Сообщение, без API | «Агент: ошибка, пустой запрос. Введите вопрос.» | Пройдено |
 | Сбой API: `GIGACHAT_MODEL=NoSuchModel` | Цикл не завершается | «Ошибка запроса…», затем новое приглашение; выход по `/exit` | Пройдено |
-| Повторный запуск | База читается без пересоздания | Ответ на DNS, 7 строк в базе | Пройдено |
+| Повторный запуск | База читается без пересоздания | Ответ на git commit, 17 строк в базе | Пройдено |
 
 Команда запуска:
 
@@ -76,7 +80,7 @@ python main.py
 В Docker:
 
 ```text
-sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
+sudo docker compose run -T --rm --entrypoint python agent store.py
 sudo docker compose run -T --rm agent < questions_rag.txt
 ```
 

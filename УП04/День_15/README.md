@@ -68,13 +68,13 @@ sudo docker compose run -T --rm --entrypoint python agent -m pip show python-dot
 - сборка образа завершилась, образ `my-ai-agent:1.0`;
 - `pip check`: `No broken requirements found.`;
 - `pip show python-dotenv`: Version 1.2.4;
-- RAG и Tool проверены на вопросах `questions_rag.txt`: ответ про Ubuntu Server с источниками, Tool вернул `700.0`, пустой ввод и отрицательное число обработаны.
+- RAG и Tool проверены на вопросах `questions_rag.txt`: ответ по Python, Git и Pandas с источниками, Tool вернул `700.0`, пустой ввод и отрицательное число обработаны.
 
 ## Обновление модели
 
 - Было: `GIGACHAT_MODEL=GigaChat-2`.
 - Проверено: `GIGACHAT_MODEL=GigaChat-3-Lightning`.
-- Модель доступна ключу: ответила на DNS, venv и шлюз, RAG-источники сохранились.
+- Модель доступна ключу: ответила на git commit, venv и groupby, RAG-источники сохранились.
 - Для финальной версии возвращено `GigaChat-2`, чтобы агент соответствовал исходному заданию.
 
 ## Итог Дня 15
