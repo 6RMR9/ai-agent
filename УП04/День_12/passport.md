@@ -2,8 +2,8 @@
 
 ## Название и назначение
 
-- **Название:** AI-агент «База знаний Ubuntu».
-- **Назначение:** отвечать на вопросы об Ubuntu Server, локальной сети и Python-окружении.
+- **Название:** ИИ-помощник по Python, Git и Pandas.
+- **Назначение:** отвечать на вопросы по Python, Git и Pandas.
 - **Режим работы:** консольный агент, вопрос — ответ.
 - **Репозиторий:** https://github.com/6RMR9/ai-agent
 
@@ -44,7 +44,7 @@
 ├── knowledge/*.txt
 ├── knowledge_base.db (не в Git)
 ├── certs/russian_trusted_root_ca.pem
-├── data/knowledge.txt
+├── knowledge/*.txt
 └── prompts/system.txt
 ```
 
@@ -77,12 +77,12 @@
 ## База знаний и RAG
 
 - **Файл базы:** `knowledge_base.db` (SQLite, не в Git).
-- **Таблица:** `chunks(id, source, content, embedding, model)`.
-- **Корпус:** `knowledge/ubuntu_server.txt`, `network.txt`, `python_venv.txt`.
-- **Поиск:** TF-IDF, 80 слов на фрагмент, шаг 60, 7 фрагментов, модель `tf-idf-v1`.
+- **Таблица:** `chunks(id, source, chunk_id, content, model)`.
+- **Корпус:** `knowledge/python_base.txt`, `python_lang.txt`, `git_base.txt`, `git_remote.txt`, `pandas_base.txt`, `pandas_analysis.txt`.
+- **Поиск:** TF-IDF, 300 символов на фрагмент, перекрытие 50, 17 чанков, модель `tf-idf-v1`.
 - **RAG:** вопрос → TF-IDF → 3 фрагмента из SQLite → GigaChat → ответ с источниками.
 - **Сборка базы:** `python store.py`.
-- **Модули:** `store.py` (поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py` (промпт).
+- **Модули:** `store.py` (база), `search.py` (поиск), `rag.py` (RAG), `tools.py` (выбор инструмента), `prompts.py` (промпт).
 - **Инструмент:** `remaining(a, b)` — остаток свободного места, проверка чисел 0…1e9, отрицательные отклоняются.
 
 ## Ограничения RAG

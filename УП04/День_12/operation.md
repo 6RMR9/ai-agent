@@ -58,7 +58,7 @@ sudo docker compose build
 sudo docker compose run --rm agent
 ```
 
-Ввести вопрос, например `What is DNS?`. Ожидаемый результат: ответ GigaChat-2 на русском языке. Выход — `/exit`, `exit` или `выход`.
+Ввести вопрос, например `Что делает git commit?`. Ожидаемый результат: ответ GigaChat-2 на русском языке. Выход — `/exit`, `exit` или `выход`.
 
 ## 7. Остановить и удалить контейнеры
 
@@ -98,19 +98,19 @@ sudo docker compose run --rm --no-deps --entrypoint python agent -m pip check
 python store.py
 ```
 
-Ожидаемый результат: `Записано фрагментов: 7`, затем поиск по введённому вопросу и источники.
+Ожидаемый результат: `Записано фрагментов: 17`, затем поиск по введённому вопросу и источники.
 
 В Docker:
 
 ```bash
 touch knowledge_base.db
-sudo docker compose run -T --rm --entrypoint python agent store.py < questions_rag.txt
+sudo docker compose run -T --rm --entrypoint python agent store.py
 sudo docker compose run -T --rm agent < questions_rag.txt
 ```
 
 `touch` создаёт пустой файл. Без него Docker может создать на месте базы каталог, и SQLite выдаст ошибку.
 
-Ожидаемый результат: ответы с источниками `ubuntu_server.txt#…`, `network.txt#…`, `python_venv.txt#…`; Tool `remaining` возвращает 700.0 на вопросе про 1000 и 300 ГБ.
+Ожидаемый результат: ответы с источниками `python_base.txt#…`, `python_lang.txt#…`, `git_base.txt#…`, `pandas_base.txt#…`; Tool `remaining` возвращает 700.0 на вопросе про 1000 и 300 ГБ.
 
 ## 12. База в Docker
 

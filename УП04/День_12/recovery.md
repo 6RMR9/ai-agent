@@ -6,7 +6,7 @@
 - `requirements.txt`, `README.md`;
 - `Dockerfile`, `.dockerignore`, `compose.yaml`;
 - публичный сертификат `certs/russian_trusted_root_ca.pem`;
-- база знаний `data/knowledge.txt`;
+- база знаний `knowledge/*.txt`;
 - системный промпт `prompts/system.txt`.
 
 ## Что не входит
@@ -78,7 +78,7 @@ cd "$RESTORE"/*/AI-Agent
 python store.py
 ```
 
-Ожидаемый результат: `Записано фрагментов: 7`.
+Ожидаемый результат: `Записано фрагментов: 17`.
 
 В Docker:
 
