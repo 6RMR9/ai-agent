@@ -25,7 +25,7 @@ git -C "$ROOT" archive --format=tar.gz -o ~/up04-backup/agent-day11.tar.gz HEAD 
 ```
 
 - Архив: `~/up04-backup/agent-day11.tar.gz`, размер 7,0 KB.
-- Внутри: `main.py`, `requirements.txt`, `README.md`, `Dockerfile`, `.dockerignore`, `compose.yaml`, `certs/russian_trusted_root_ca.pem`, `data/knowledge.txt`, `prompts/system.txt`, `list_models.py`.
+- Внутри: `main.py`, `requirements.txt`, `README.md`, `Dockerfile`, `.dockerignore`, `compose.yaml`, `certs/russian_trusted_root_ca.pem`, `knowledge/*.txt`, `prompts/system.txt`, `list_models.py`.
 - `.env` в архив не попал: он не отслеживается Git.
 - `.venv` в архив не попал.
 
@@ -65,7 +65,7 @@ sudo docker compose -p up04-restore run --rm agent
 |---|---|---|---|---|
 | 1 | Наличие файлов после восстановления | Есть код, Dockerfile, compose.yaml, сертификат | Все файлы на месте, `.env` создан локально | Пройден |
 | 2 | Сборка образа | Образ собирается без ошибок | `Image my-ai-agent:1.0 Built` | Пройден |
-| 3 | Основной запрос `What is DNS?` | Ответ GigaChat | Ответ про DNS и IP-адреса | Пройден |
+| 3 | Основной запрос `Что делает git commit?` | Ответ GigaChat | Ответ про git commit | Пройден |
 | 4 | Повторный запрос про venv | Агент снова отвечает | Ответ с `python3 -m venv .venv` | Пройден |
 
 После проверки:
